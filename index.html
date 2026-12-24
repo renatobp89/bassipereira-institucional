@@ -208,7 +208,7 @@ details {border-bottom:1px solid var(--linha)}
 summary {cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;font:1.3rem/1.4 var(--serifa);color:var(--azul);padding:17px 0}
 summary::-webkit-details-marker {display:none}
 summary:after {content:"+";color:var(--bronze);font:1.42rem Arial,sans-serif}
-details[open] summary:after {content:"−"}
+details[open]:not(.fechando) summary:after {transform:rotate(45deg)}
 details p {padding:0 30px 20px 0;font-size:1rem}
 /* Contato */
 .contato {display:grid;grid-template-columns:1fr 1fr;gap:10%}
@@ -226,10 +226,6 @@ details p {padding:0 30px 20px 0;font-size:1rem}
 .flutuante {display:grid;place-items:center;position:fixed;right:clamp(16px,2vw,36px);bottom:calc(clamp(16px,2vw,36px) + env(safe-area-inset-bottom));background:#14694f;color:white;width:52px;height:52px;border-radius:50%;box-shadow:0 4px 16px #00191022;z-index:3}
 .flutuante svg {width:26px;height:26px}
 .flutuante:hover {background:#0b563c}
-@media (prefers-reduced-motion:no-preference) {
-  html {scroll-behavior:smooth}
-  .redondo,.flutuante,#menu a:after {transition:background .22s,color .22s,transform .22s}
-}
 @media (max-width:1150px) {
   .limite {width:89%}
   .marca span {font-size:1.18rem}
@@ -329,9 +325,114 @@ details p {padding:0 30px 20px 0;font-size:1rem}
   .canais a {flex-wrap:wrap;gap:6px}
   .canais span {width:100%}
 }
+
+/* A página é estática até o JavaScript habilitar os efeitos. */
+.painel-areas,.leitura,.sublinhado {display:none}
+.quadro {display:block;width:100%;overflow:hidden;position:relative}
+html:not(.js) #janela {overflow-x:auto;scroll-snap-type:x mandatory}
+.opiniao {scroll-snap-align:start}
+@media (min-width:731px) and (max-width:980px) {
+  .cidade .quadro {grid-area:1/1/4/2;max-height:320px;align-self:stretch}
+  .cidade .quadro img {position:absolute;inset:0}
+}
+@media (max-width:980px) {
+  html:not(.js) body {padding-top:0}
+  html:not(.js) header {position:static}
+  html:not(.js) header .limite {flex-wrap:wrap;height:auto;padding-top:12px}
+  html:not(.js) .menu-botao {display:none}
+  html:not(.js) #menu {display:flex;position:static;flex-wrap:wrap;padding:8px 0;gap:0 18px;box-shadow:none;max-height:none}
+  html:not(.js) #menu a {min-height:40px;font-size:.9rem;border:0}
+  .js #menu {height:calc(100vh - var(--topo) + 1px);height:calc(100dvh - var(--topo) + 1px);max-height:none;overscroll-behavior:contain;padding-top:4vh}
+  .js #menu a {min-height:clamp(54px,9vh,86px);font:400 clamp(1.55rem,5vw,2.3rem) var(--serifa);letter-spacing:-.03em}
+  .js.menu-aberto {overflow:hidden}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  html.js {scroll-behavior:smooth;--curva:cubic-bezier(.16,1,.3,1)}
+  .js .redondo,.js #menu a:after {transition:background .22s,color .22s,transform .22s}
+  .js .cortina {position:fixed;inset:0;z-index:20;background:var(--noite);color:var(--ouro);
+    display:grid;place-content:center;justify-items:center;gap:20px;font:1.3rem var(--serifa);
+    font-variant-numeric:tabular-nums;pointer-events:none;animation:subir .48s .9s var(--curva) forwards}
+  .cortina img {width:84px}
+  @keyframes subir {to {transform:translateY(-100%);visibility:hidden}}
+  .js header {background:rgba(250,249,245,.93);transition:transform .35s ease,background .25s,box-shadow .25s}
+  .js header.solido {background:var(--papel);box-shadow:0 5px 20px #102a3e0e}
+  .js:not(.menu-aberto) header.recolhido:not(:has(:focus-visible)) {transform:translateY(-110%)}
+  .js .leitura {display:block;position:fixed;inset:0 0 auto;z-index:6;height:2px;pointer-events:none;background:var(--ouro);transform:scaleX(0);transform-origin:left}
+  .js .flutuante {transition:opacity .32s,transform .42s var(--curva),background .22s,visibility .32s}
+  .js .flutuante:not(.visivel) {opacity:0;transform:scale(.75);visibility:hidden;pointer-events:none}
+  .js summary:after {transition:transform .32s ease}
+  .js .mascara {display:block;overflow:hidden;margin-inline:-.1em;padding-inline:.1em}
+  .mascara > span {display:block;white-space:nowrap}
+  .js [data-entrada] {opacity:0}
+  .js .metodo p span {opacity:.25}
+  .js .metodo p .acesa {opacity:1}
+  .js .lista li,.js .opiniao,.js .sede {position:relative}
+  .js .lista li {transition:background .35s,border-color .35s}
+  .js :is(.quadro,.sede,.opiniao,.lista li):after {content:"";position:absolute;inset:auto 0 0;height:2px;
+    background:var(--ouro);transform:scaleX(0);transform-origin:left;transition:transform .55s var(--curva);pointer-events:none}
+  .js .lista li:after {top:-1px;bottom:auto}
+  .js .foto .quadro:after {z-index:1}
+  .js .quadro img {transition:scale .75s var(--curva)}
+  .js figcaption,.js .cidade h3 {transition:translate .45s var(--curva)}
+}
+@media screen and (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .js :is(figure,.cidade):hover .quadro img {scale:1.04}
+  .js figure:hover figcaption,.js .cidade:hover h3 {translate:0 -4px}
+  .js :is(figure,.cidade):hover :is(.quadro,.sede):after,.js :is(.opiniao,.lista li):hover:after {transform:scaleX(1)}
+}
+@media screen and (min-width:981px) and (prefers-reduced-motion:no-preference) {
+  .js #menu {position:relative}
+  .js #menu [aria-current]:after {content:none}
+  .js .sublinhado {display:block;position:absolute;bottom:3px;left:0;width:1px;height:1px;background:var(--bronze);
+    transform-origin:left;transition:transform .5s var(--curva);pointer-events:none}
+  .js .percurso {display:grid;grid-template-columns:36% 56%;justify-content:space-between;align-items:start;margin-top:54px}
+  .js .painel-areas {display:block;position:sticky;top:clamp(calc(var(--topo) + 24px),30vh,360px);color:var(--azul);font-family:var(--serifa)}
+  .numero-area {display:flex;align-items:baseline;gap:16px;color:var(--bronze);font-size:1.6rem}
+  .numero-area b {overflow:hidden;font:400 clamp(5rem,8vw,8rem)/1 var(--serifa);letter-spacing:-.05em;color:var(--azul)}
+  .numero-area b span {display:block}
+  .nome-area {font-size:clamp(1.6rem,2.2vw,2.1rem);line-height:1.15;letter-spacing:-.028em;min-height:2.3em;margin-top:16px}
+  .progresso-areas {height:2px;background:var(--linha);margin-top:24px}
+  .progresso-areas:before {content:"";display:block;height:100%;background:var(--bronze);transform:scaleX(var(--fracao,0));transform-origin:left;transition:transform .5s var(--curva)}
+  .js .lista {grid-template-columns:1fr;gap:12px;margin:0}
+  .js .lista li {grid-column:auto;padding:26px clamp(24px,3vw,44px)}
+  .js .lista li.ativa {background:var(--papel);border-color:var(--ouro)}
+  .js .lista li.ativa:after {transform:scaleX(1)}
+}
 </style>
 </head>
 <body id="inicio">
+<script>
+const raiz = document.documentElement;
+const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
+const desktop = matchMedia('(min-width:981px)');
+raiz.classList.add('js');
+
+// A cortina é independente do carregamento das fotos e dos mapas.
+let fimContagem = 0;
+(function abrirSite() {
+  if (movimentoReduzido.matches) return;
+  try {
+    if (sessionStorage.getItem('bp-abertura')) return;
+    sessionStorage.setItem('bp-abertura','1');
+  } catch { return; }
+  const cortina = document.createElement('div');
+  cortina.className = 'cortina';
+  cortina.setAttribute('aria-hidden','true');
+  cortina.innerHTML = '<img src="img/logo.png" width="251" height="256" alt=""><span>0</span>';
+  document.body.append(cortina);
+  fimContagem = performance.now() + 900;
+  function contar(agora) {
+    if (!cortina.isConnected) return;
+    const valor = Math.min(100,Math.max(0,Math.floor(100 - (fimContagem - agora) / 9)));
+    cortina.lastElementChild.textContent = valor;
+    if (valor < 100) requestAnimationFrame(contar);
+  }
+  requestAnimationFrame(contar);
+  cortina.addEventListener('animationend', () => cortina.remove(), {once:true});
+  setTimeout(() => cortina.remove(), 1500);
+})();
+</script>
+<div class="leitura" aria-hidden="true"></div>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <svg class="simbolos" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="whats" viewBox="0 0 24 24">
@@ -358,6 +459,7 @@ details p {padding:0 30px 20px 0;font-size:1rem}
       <a href="#avaliacoes">Avaliações</a>
       <a href="#enderecos">Escritórios</a>
       <a href="#contato">Contato</a>
+      <span aria-hidden="true" class="sublinhado"></span>
     </nav>
   </div>
 </header>
@@ -433,43 +535,50 @@ details p {padding:0 30px 20px 0;font-size:1rem}
     <div class="limite">
       <p class="indice"><span>§ 03</span> Atuação</p>
       <h2 id="areas">Áreas de atuação</h2>
-      <ol class="lista">
-        <li>
-          <span aria-hidden="true">01</span>
-          <h3>Execução penal</h3>
-          <p>Acompanhamento da execução da pena pelo SEEU. Pedidos de progressão de regime, livramento condicional, remição e indulto.</p>
-        </li>
-        <li>
-          <span aria-hidden="true">02</span>
-          <h3>Prisão em flagrante</h3>
-          <p>Atendimento em caso de prisão em flagrante e defesa na audiência de custódia.</p>
-        </li>
-        <li>
-          <span aria-hidden="true">03</span>
-          <h3>Inquérito e processo criminal</h3>
-          <p>Acompanhamento da investigação policial e defesa ao longo do processo criminal.</p>
-        </li>
-        <li>
-          <span aria-hidden="true">04</span>
-          <h3>Habeas corpus</h3>
-          <p>Pedidos de habeas corpus nos tribunais de todo o país, inclusive no TJPR, no STJ e no STF.</p>
-        </li>
-        <li>
-          <span aria-hidden="true">05</span>
-          <h3>Tribunal do Júri</h3>
-          <p>Defesa durante o processo e no julgamento em plenário.</p>
-        </li>
-        <li>
-          <span aria-hidden="true">06</span>
-          <h3>Recursos criminais</h3>
-          <p>Apelação, recurso em sentido estrito e recurso especial.</p>
-        </li>
-        <li>
-          <span aria-hidden="true">07</span>
-          <h3>Revisão criminal</h3>
-          <p>Análise do processo e dos fundamentos para pedir a revisão da condenação.</p>
-        </li>
-      </ol>
+      <div class="percurso">
+        <div class="painel-areas" aria-hidden="true">
+          <div class="numero-area"><b><span></span></b><span></span></div>
+          <div class="nome-area"></div>
+          <div class="progresso-areas"></div>
+        </div>
+        <ol class="lista">
+          <li>
+            <span aria-hidden="true">01</span>
+            <h3>Execução penal</h3>
+            <p>Acompanhamento da execução da pena pelo SEEU. Pedidos de progressão de regime, livramento condicional, remição e indulto.</p>
+          </li>
+          <li>
+            <span aria-hidden="true">02</span>
+            <h3>Prisão em flagrante</h3>
+            <p>Atendimento em caso de prisão em flagrante e defesa na audiência de custódia.</p>
+          </li>
+          <li>
+            <span aria-hidden="true">03</span>
+            <h3>Inquérito e processo criminal</h3>
+            <p>Acompanhamento da investigação policial e defesa ao longo do processo criminal.</p>
+          </li>
+          <li>
+            <span aria-hidden="true">04</span>
+            <h3>Habeas corpus</h3>
+            <p>Pedidos de habeas corpus nos tribunais de todo o país, inclusive no TJPR, no STJ e no STF.</p>
+          </li>
+          <li>
+            <span aria-hidden="true">05</span>
+            <h3>Tribunal do Júri</h3>
+            <p>Defesa durante o processo e no julgamento em plenário.</p>
+          </li>
+          <li>
+            <span aria-hidden="true">06</span>
+            <h3>Recursos criminais</h3>
+            <p>Apelação, recurso em sentido estrito e recurso especial.</p>
+          </li>
+          <li>
+            <span aria-hidden="true">07</span>
+            <h3>Revisão criminal</h3>
+            <p>Análise do processo e dos fundamentos para pedir a revisão da condenação.</p>
+          </li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -512,7 +621,7 @@ details p {padding:0 30px 20px 0;font-size:1rem}
           <p class="nota"><strong>5,0</strong> <span class="estrelas" aria-hidden="true">★★★★★</span> <span>21 avaliações</span></p>
         </div>
         <div class="controles" hidden>
-          <button class="redondo" type="button" id="reproducao" aria-label="Pausar rolagem" aria-controls="trilho">
+          <button class="redondo" type="button" id="reproducao" aria-label="Pausar avaliações" aria-pressed="false" aria-controls="trilho">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.5" d="M8 5v14M16 5v14"/></svg>
           </button>
           <button class="redondo" type="button" id="anterior" aria-label="Avaliação anterior" aria-controls="trilho">
@@ -523,7 +632,30 @@ details p {padding:0 30px 20px 0;font-size:1rem}
           </button>
         </div>
       </div>
-      <div id="janela" hidden><div id="trilho"></div></div>
+      <div id="janela">
+        <div id="trilho">
+          <figure class="opiniao">
+            <span class="estrelas" role="img" aria-label="5 de 5 estrelas">★★★★★</span>
+            <blockquote>“Melhor advogado criminalista do Brasil.”</blockquote>
+            <figcaption>Higor</figcaption>
+          </figure>
+          <figure class="opiniao">
+            <span class="estrelas" role="img" aria-label="5 de 5 estrelas">★★★★★</span>
+            <blockquote>“Profissional excelente, que preza pelo ótimo serviço prestado.”</blockquote>
+            <figcaption>Cliente no Google</figcaption>
+          </figure>
+          <figure class="opiniao">
+            <span class="estrelas" role="img" aria-label="5 de 5 estrelas">★★★★★</span>
+            <blockquote>“Sempre deixando informado o andamento do processo, recomendo a todos.”</blockquote>
+            <figcaption>Cliente no Google</figcaption>
+          </figure>
+          <figure class="opiniao">
+            <span class="estrelas" role="img" aria-label="5 de 5 estrelas">★★★★★</span>
+            <blockquote>“Doutor Renato entendeu nosso desespero naquele momento.”</blockquote>
+            <figcaption>Cliente no Google</figcaption>
+          </figure>
+        </div>
+      </div>
       <a class="link" href="https://www.google.com/maps?cid=1834560526477969586" target="_blank" rel="noopener">Ver as 21 avaliações no Google <svg aria-hidden="true"><use href="#externo"/></svg></a>
     </div>
   </section>
@@ -615,125 +747,383 @@ details p {padding:0 30px 20px 0;font-size:1rem}
 </a>
 
 <script>
+const cabecalho = document.querySelector('header');
 const botaoMenu = document.querySelector('.menu-botao');
 const menu = document.querySelector('#menu');
-function fecharMenu() {
-  botaoMenu.setAttribute('aria-expanded', 'false');
+const links = Array.from(menu.querySelectorAll('a'));
+const secoes = links.map(link => document.querySelector(link.hash));
+const sublinhado = menu.querySelector('.sublinhado');
+const leitura = document.querySelector('.leitura');
+const whatsapp = document.querySelector('.flutuante');
+const curva = 'cubic-bezier(.16,1,.3,1)';
+const animar = () => !movimentoReduzido.matches && 'animate' in Element.prototype;
+
+function mostrarMenu(aberto) {
+  if (aberto === raiz.classList.contains('menu-aberto')) return;
+  raiz.classList.toggle('menu-aberto', aberto);
+  botaoMenu.setAttribute('aria-expanded', aberto);
+  if (!aberto) return;
+  cabecalho.classList.remove('recolhido');
+  menu.scrollTop = 0;
+  if (animar()) links.forEach((link, i) => subir(link, i * 55));
 }
-botaoMenu.addEventListener('click', () => {
-  botaoMenu.setAttribute('aria-expanded', botaoMenu.getAttribute('aria-expanded') !== 'true');
-});
+botaoMenu.addEventListener('click', () => mostrarMenu(!raiz.classList.contains('menu-aberto')));
 document.addEventListener('click', e => {
-  if (!botaoMenu.contains(e.target)) fecharMenu();
+  if (!botaoMenu.contains(e.target)) mostrarMenu(false);
 });
 document.addEventListener('focusin', e => {
-  if (!e.target.closest('header')) fecharMenu();
+  if (!cabecalho.contains(e.target)) mostrarMenu(false);
+  else cabecalho.classList.remove('recolhido');
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && botaoMenu.getAttribute('aria-expanded') === 'true') {
-    fecharMenu();
+  if (e.key === 'Escape' && raiz.classList.contains('menu-aberto')) {
+    mostrarMenu(false);
     botaoMenu.focus();
   }
 });
-matchMedia('(max-width:980px)').addEventListener('change', fecharMenu);
+desktop.addEventListener('change', () => mostrarMenu(false));
 
-const links = Array.from(menu.querySelectorAll('a'));
-const secoes = links.map(link => document.querySelector(link.hash));
-function marcarSecao() {
-  const fim = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-  const atual = fim ? links.length - 1 : secoes.reduce((indice, secao, i) =>
-    secao.getBoundingClientRect().top <= window.innerHeight * .3 + 40 ? i : indice, 0);
-  if (links[atual].hasAttribute('aria-current')) return;
-  links.forEach((link, i) => {
-    if (i === atual) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+// Mantém os nós originais e mede as linhas já quebradas pelo navegador.
+function revelarTitulo(titulo) {
+  const originais = [...titulo.childNodes];
+  const texto = originais[0];
+  const trecho = document.createRange();
+  const linhas = [];
+  let topo;
+  for (const palavra of texto.data.matchAll(/\S+/g)) {
+    trecho.setStart(texto, palavra.index);
+    trecho.setEnd(texto, palavra.index + palavra[0].length);
+    const y = trecho.getBoundingClientRect().top;
+    if (y !== topo) linhas.push([]);
+    linhas.at(-1).push(palavra[0]);
+    topo = y;
+  }
+  const italico = titulo.querySelector('em');
+  if (italico) linhas.push([italico.textContent]);
+  const mascaras = linhas.map((linha, i) => {
+    const ultima = italico && i === linhas.length - 1;
+    const mascara = document.createElement(ultima ? 'em' : 'span');
+    mascara.className = 'mascara';
+    const conteudo = document.createElement('span');
+    conteudo.textContent = linha.join(' ') + (i < linhas.length - 1 ? ' ' : '');
+    mascara.append(conteudo);
+    return mascara;
   });
+  titulo.replaceChildren(...mascaras);
+  let ultimaAnimacao;
+  mascaras.forEach((mascara, i) => {
+    ultimaAnimacao = mascara.firstChild.animate(
+      {transform:['translateY(105%)','translateY(0)']},
+      {duration:900, delay:i * 80 + (mascara.matches('em') ? 60 : 0), easing:curva, fill:'backwards'}
+    );
+  });
+  function restaurar() {
+    titulo.replaceChildren(...originais);
+    window.removeEventListener('resize', restaurar);
+  }
+  ultimaAnimacao.onfinish = ultimaAnimacao.oncancel = restaurar;
+  window.addEventListener('resize', restaurar, {once:true});
 }
-window.addEventListener('scroll', marcarSecao, {passive:true});
-window.addEventListener('resize', marcarSecao);
-marcarSecao();
-</script>
-<script>
-window.AVALIACOES = [
-  {texto: "Melhor advogado criminalista do Brasil.", autor: "Higor"},
-  {texto: "Profissional excelente, que preza pelo ótimo serviço prestado.", autor: "Cliente no Google"},
-  {texto: "Sempre deixando informado o andamento do processo, recomendo a todos.", autor: "Cliente no Google"},
-  {texto: "Doutor Renato entendeu nosso desespero naquele momento.", autor: "Cliente no Google"}
-];
 
-(function iniciarAvaliacoes(dados) {
-  if (!dados.length) return;
+function subir(elemento, delay) {
+  elemento.animate({opacity:[0,1], transform:['translateY(24px)','translateY(0)']},
+    {duration:700, delay, easing:curva, fill:'backwards'});
+}
+function revelarFoto(quadro, delay) {
+  const opcoes = {duration:1100, delay, easing:curva, fill:'backwards'};
+  quadro.animate({clipPath:['inset(100% 0 0)','inset(0% 0 0)']}, opcoes);
+  quadro.querySelector('img').animate({transform:['scale(1.12)','scale(1)']}, opcoes);
+}
+function contarFato(elemento, inicio) {
+  const fim = Number(elemento.textContent);
+  const comeco = performance.now();
+  elemento.setAttribute('aria-label', fim);
+  function passo(agora) {
+    const fracao = animar() ? Math.max(0,Math.min(1,(agora - comeco) / 1100)) : 1;
+    const valor = String(Math.floor(inicio + (fim - inicio) * fracao));
+    if (elemento.textContent !== valor) elemento.textContent = valor;
+    if (fracao < 1) requestAnimationFrame(passo);
+    else elemento.removeAttribute('aria-label');
+  }
+  passo(comeco);
+}
+
+// O quadro recorta o zoom sem mudar a proporção nem a posição da foto.
+document.querySelectorAll('.foto img,.perfil img,.galeria img,.cidade img').forEach(img => {
+  const quadro = document.createElement('span');
+  quadro.className = 'quadro';
+  img.before(quadro);
+  quadro.append(img);
+});
+
+function prepararEntradas() {
+  if (!animar() || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entradas => {
+    let ordem = 0;
+    for (const entrada of entradas) {
+      if (!entrada.isIntersecting) continue;
+      const alvo = entrada.target;
+      observer.unobserve(alvo);
+      delete alvo.dataset.entrada;
+      if (!animar()) continue;
+      const atraso = Math.min(ordem++, 4) * 70;
+      if (alvo.matches('h1,h2')) revelarTitulo(alvo);
+      else if (alvo.matches('.foto,.quadro')) revelarFoto(alvo, atraso);
+      else if (alvo.id === 'janela') {
+        alvo.querySelectorAll('.opiniao').forEach((card, i) => subir(card, Math.min(i, 2) * 80));
+      } else if (alvo.matches('.fatos dd')) contarFato(alvo, alvo.textContent === '2013' ? 1990 : 0);
+      else subir(alvo, atraso);
+    }
+  });
+  const seletores = [
+    'h1,h2','.foto,.perfil .quadro,.galeria .quadro,.cidade .quadro',
+    '.fatos div:nth-child(-n+2) dd,.fatos div:nth-child(n+3)',
+    'p:not(.lista p,.metodo p,details p)', '.lista li,.galeria figcaption,#janela',
+    '.cidade h3,.cidade address,.sede,.canais a,details'
+  ];
+  document.querySelectorAll(seletores.join(',')).forEach(alvo => {
+    alvo.dataset.entrada = '';
+    observer.observe(alvo);
+  });
+  // Não deixar conteúdo oculto se o usuário reduzir o movimento no meio da leitura.
+  movimentoReduzido.addEventListener('change', () => {
+    observer.disconnect();
+    document.querySelectorAll('[data-entrada]').forEach(el => delete el.dataset.entrada);
+  }, {once:true});
+}
+
+const manifesto = document.querySelector('.metodo p');
+const palavras = [];
+function separarPalavras(elemento) {
+  for (const no of [...elemento.childNodes]) {
+    if (no.nodeType === Node.ELEMENT_NODE) {
+      separarPalavras(no);
+      continue;
+    }
+    no.replaceWith(...no.data.split(/(\s+)/).map(parte => {
+      if (!parte.trim()) return parte;
+      const palavra = document.createElement('span');
+      palavra.textContent = parte;
+      palavras.push(palavra);
+      return palavra;
+    }));
+  }
+}
+separarPalavras(manifesto);
+
+const areas = [...document.querySelectorAll('.lista li')];
+const numero = document.querySelector('.numero-area b span');
+const nomeArea = document.querySelector('.nome-area');
+const progresso = document.querySelector('.progresso-areas');
+const doisDigitos = n => String(n).padStart(2,'0');
+document.querySelector('.numero-area > span').textContent = '/ ' + doisDigitos(areas.length);
+let areaAtual = -1;
+function destacarArea(i) {
+  if (i === areaAtual) return;
+  const anterior = areaAtual;
+  areaAtual = i;
+  areas[anterior]?.classList.remove('ativa');
+  areas[i].classList.add('ativa');
+  numero.textContent = doisDigitos(i + 1);
+  nomeArea.textContent = areas[i].querySelector('h3').textContent;
+  progresso.style.setProperty('--fracao', (i + 1) / areas.length);
+  if (anterior < 0) return;
+  const direcao = i > anterior ? 1 : -1;
+  numero.animate({transform:['translateY(' + direcao * 105 + '%)','translateY(0)']}, {duration:480,easing:curva});
+  nomeArea.animate({opacity:[0,1]}, {duration:420});
+}
+
+const retratos = [document.querySelector('.foto'),document.querySelector('.perfil figure')];
+let ultimoY = 0;
+let agendado = false;
+let acesas = 0;
+function atualizarPagina() {
+  agendado = false;
+  const y = Math.max(0, scrollY);
+  const altura = innerHeight;
+  const maximo = Math.max(1, raiz.scrollHeight - altura);
+  const secao = y >= maximo - 2 ? links.length - 1 : secoes.reduce((indice, el, i) =>
+    el.getBoundingClientRect().top <= altura * .3 + 40 ? i : indice, 0);
+  const link = links[secao];
+  if (!link.hasAttribute('aria-current')) {
+    menu.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    link.setAttribute('aria-current','location');
+  }
+  if (!animar()) return;
+  const amplo = desktop.matches;
+  const posicao = amplo ? link.offsetLeft : 0;
+  const largura = amplo ? link.offsetWidth : 0;
+  const trecho = manifesto.getBoundingClientRect();
+  const quantidade = Math.round(palavras.length * Math.min(1,Math.max(0,
+    (altura * .88 - trecho.top) / (altura * .42 + trecho.height * .5))));
+  const area = amplo ? areas.reduce((atual, card, i) =>
+    card.getBoundingClientRect().top <= altura * .46 ? i : atual, 0) : 0;
+  const deslocamentos = amplo ? retratos.map(foto => {
+    const caixa = foto.parentElement.getBoundingClientRect();
+    return Math.max(-30,Math.min(30,30 * (altura - 2 * caixa.top - caixa.height) / (altura + caixa.height)));
+  }) : [];
+
+  if (amplo) {
+    sublinhado.style.transform = 'translateX(' + posicao + 'px) scaleX(' + largura + ')';
+    destacarArea(area);
+    retratos.forEach((foto, i) => foto.style.translate = '0 ' + deslocamentos[i].toFixed(2) + 'px');
+  }
+  if (y <= 40 || y < ultimoY || raiz.classList.contains('menu-aberto')) cabecalho.classList.remove('recolhido');
+  else if (y > ultimoY) cabecalho.classList.add('recolhido');
+  ultimoY = y;
+  cabecalho.classList.toggle('solido', y > 40);
+  whatsapp.classList.toggle('visivel', y > 40);
+  leitura.style.transform = 'scaleX(' + Math.min(1,y / maximo) + ')';
+  if (quantidade !== acesas) {
+    palavras.forEach((palavra,i) => palavra.classList.toggle('acesa', i < quantidade));
+    acesas = quantidade;
+  }
+}
+function agendarAtualizacao() {
+  if (agendado) return;
+  agendado = true;
+  requestAnimationFrame(atualizarPagina);
+}
+window.addEventListener('scroll', agendarAtualizacao, {passive:true});
+window.addEventListener('resize', agendarAtualizacao);
+window.addEventListener('pageshow', agendarAtualizacao);
+function restaurarRetratos() {
+  retratos.forEach(foto => foto.style.removeProperty('translate'));
+}
+desktop.addEventListener('change', restaurarRetratos);
+if ('ResizeObserver' in window) new ResizeObserver(agendarAtualizacao).observe(document.body);
+movimentoReduzido.addEventListener('change', () => {
+  if (movimentoReduzido.matches) {
+    restaurarRetratos();
+    document.querySelector('.cortina')?.remove();
+    document.getAnimations().forEach(a => {
+      if (a.effect.target.id !== 'trilho') a.cancel();
+    });
+    cabecalho.classList.remove('recolhido','solido');
+  }
+  agendarAtualizacao();
+});
+
+// Conserva o comportamento nativo de details sem JS ou com movimento reduzido.
+document.querySelectorAll('details').forEach(item => {
+  const sumario = item.querySelector('summary');
+  let transicao;
+  sumario.addEventListener('click', evento => {
+    if (!animar()) return;
+    evento.preventDefault();
+    const abrir = !item.open || item.classList.contains('fechando');
+    const de = item.getBoundingClientRect().height;
+    transicao?.cancel();
+    item.open = true;
+    item.classList.toggle('fechando', !abrir);
+    item.style.overflow = 'hidden';
+    const ate = abrir ? item.getBoundingClientRect().height : sumario.getBoundingClientRect().height + 1;
+    transicao = item.animate({height:[de+'px', ate+'px']}, {duration:350,easing:'ease-in-out'});
+    const atual = transicao;
+    transicao.onfinish = transicao.oncancel = () => {
+      if (atual !== transicao) return;
+      item.open = abrir;
+      item.classList.remove('fechando');
+      item.style.removeProperty('overflow');
+      transicao = null;
+    };
+  });
+});
+
+(function iniciarAvaliacoes() {
   const janela = document.getElementById('janela');
   const trilho = document.getElementById('trilho');
   const controle = document.getElementById('reproducao');
-  const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
+  const regiao = document.getElementById('avaliacoes');
+  const cartoes = Array.from(trilho.children);
   const intervalo = 11500;
-  let automatico = !movimentoReduzido.matches;
+  let automatico = true;
   let sobre = false;
+  let emFoco = false;
   let visivel = false;
   let animacao;
+  let posicao = 0;
 
-  for (const {texto, autor} of dados) {
-    const cartao = document.createElement('figure');
-    cartao.className = 'opiniao';
-    cartao.innerHTML = '<span class="estrelas" role="img" aria-label="5 de 5 estrelas">★★★★★</span><blockquote></blockquote><figcaption></figcaption>';
-    cartao.querySelector('blockquote').textContent = '“' + texto + '”';
-    cartao.querySelector('figcaption').textContent = autor;
-    trilho.append(cartao);
-  }
+  window.AVALIACOES = cartoes.map(cartao => ({
+    texto:cartao.querySelector('blockquote').textContent.slice(1,-1),
+    autor:cartao.querySelector('figcaption').textContent
+  }));
+  if (!cartoes.length) return;
   // A repetição visual completa o ciclo sem repetir a leitura por tecnologia assistiva.
-  for (const cartao of Array.from(trilho.children)) {
+  for (const cartao of cartoes) {
     const copia = cartao.cloneNode(true);
     copia.setAttribute('aria-hidden', 'true');
     trilho.append(copia);
   }
-  janela.hidden = false;
   controle.parentElement.hidden = false;
 
   function reproduzir() {
-    controle.setAttribute('aria-label', automatico ? 'Pausar rolagem' : 'Iniciar rolagem');
+    controle.hidden = !animar();
+    controle.setAttribute('aria-label', automatico ? 'Pausar avaliações' : 'Retomar avaliações');
+    controle.setAttribute('aria-pressed', !automatico);
     controle.querySelector('path').setAttribute('d', automatico ? 'M8 5v14M16 5v14' : 'M7 4v16l12-8Z');
-    if (automatico && !sobre && visivel && !document.hidden) animacao.play();
+    if (!animacao) return;
+    if (automatico && !sobre && !emFoco && visivel && !document.hidden) animacao.play();
     else animacao.pause();
   }
   function ajustar() {
-    const tempo = animacao?.currentTime || 0;
+    if (animacao) posicao = animacao.currentTime / intervalo;
     animacao?.cancel();
-    const largura = trilho.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(trilho).gap);
-    animacao = trilho.animate([
-      {transform:'translateX(0)'},
-      {transform:'translateX(-' + largura * dados.length + 'px)'}
-    ], {duration:intervalo * dados.length, iterations:Infinity});
-    animacao.currentTime = tempo;
+    animacao = null;
+    const passo = cartoes[0].getBoundingClientRect().width + parseFloat(getComputedStyle(trilho).gap);
+    if (animar()) {
+      trilho.style.removeProperty('transform');
+      animacao = trilho.animate([
+        {transform:'translateX(0)'},
+        {transform:'translateX(-' + passo * cartoes.length + 'px)'}
+      ], {duration:intervalo * cartoes.length, iterations:Infinity});
+      animacao.currentTime = posicao * intervalo;
+    } else {
+      posicao = Math.round(posicao) % cartoes.length;
+      trilho.style.transform = 'translateX(-' + passo * posicao + 'px)';
+    }
     reproduzir();
   }
   function navegar(sentido) {
     automatico = false;
-    reproduzir();
-    const posicao = animacao.currentTime / intervalo;
+    if (animacao) posicao = animacao.currentTime / intervalo;
     const alvo = sentido > 0 ? Math.floor(posicao + .001) + 1 : Math.ceil(posicao - .001) - 1;
-    animacao.currentTime = ((alvo + dados.length) % dados.length) * intervalo;
+    posicao = (alvo + cartoes.length) % cartoes.length;
+    if (animacao) {
+      animacao.currentTime = posicao * intervalo;
+      reproduzir();
+    } else ajustar();
   }
   ajustar();
-  new ResizeObserver(ajustar).observe(janela);
-  new IntersectionObserver(([entrada]) => {
+  if ('ResizeObserver' in window) new ResizeObserver(ajustar).observe(janela);
+  else window.addEventListener('resize', ajustar);
+  if ('IntersectionObserver' in window) new IntersectionObserver(([entrada]) => {
     visivel = entrada.isIntersecting;
     reproduzir();
   }).observe(janela);
   janela.addEventListener('mouseenter', () => { sobre = true; reproduzir(); });
   janela.addEventListener('mouseleave', () => { sobre = false; reproduzir(); });
-  document.addEventListener('visibilitychange', reproduzir);
-  movimentoReduzido.addEventListener('change', () => { automatico = !movimentoReduzido.matches; reproduzir(); });
-  controle.parentElement.addEventListener('focusin', e => {
-    if (e.target.matches(':focus-visible')) {
-      automatico = false;
-      reproduzir();
-    }
+  regiao.addEventListener('focusin', () => { emFoco = true; reproduzir(); });
+  regiao.addEventListener('focusout', e => {
+    if (regiao.contains(e.relatedTarget)) return;
+    emFoco = false;
+    reproduzir();
   });
-  controle.addEventListener('click', () => { automatico = !automatico; reproduzir(); });
+  document.addEventListener('visibilitychange', reproduzir);
+  movimentoReduzido.addEventListener('change', ajustar);
+  controle.addEventListener('click', () => {
+    automatico = !automatico;
+    // O pedido explícito de retomada vale mesmo com o foco no botão.
+    if (automatico) emFoco = false;
+    reproduzir();
+  });
   document.getElementById('anterior').addEventListener('click', () => navegar(-1));
   document.getElementById('proximo').addEventListener('click', () => navegar(1));
-})(window.AVALIACOES);
+})();
+
+atualizarPagina();
+if (fimContagem > performance.now()) setTimeout(prepararEntradas, fimContagem - performance.now());
+else prepararEntradas();
 </script>
 <script>
 (function(){
